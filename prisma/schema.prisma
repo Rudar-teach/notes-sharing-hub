@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  role         String    @default("user")
+  createdAt    DateTime  @default(now())
+  notes        Note[]
+  ratings      Rating[]
+  comments     Comment[]
+}
+
+model Subject {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  description String
+  createdAt DateTime @default(now())
+  notes     Note[]
+}
+
+model Semester {
+  id        String   @id @default(cuid())
+  name      String
+  year      Int
+  createdAt DateTime @default(now())
+  notes     Note[]
+}
+
+model Note {
+  id           String    @id @default(cuid())
+  title        String
+  description  String
+  fileUrl      String
+  fileType     String
+  fileSize     Int
+  subjectId    String
+  semesterId   String
+  uploadedBy   String
+  avgRating    Float     @default(0)
+  downloadCount Int      @default(0)
+  aiSummary    String?
+  createdAt    DateTime  @default(now())
+  subject      Subject   @relation(fields: [subjectId], references: [id])
+  semester     Semester  @relation(fields: [semesterId], references: [id])
+  user         User      @relation(fields: [uploadedBy], references: [id])
+  ratings      Rating[]
+  comments     Comment[]
+}
+
+model Rating {
+  id        String  @id @default(cuid())
+  userId    String
+  noteId    String
+  score     Int
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+  note      Note     @relation(fields: [noteId], references: [id])
+
+  @@unique([userId, noteId])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  userId    String
+  noteId    String
+  text      String
+  createdAt DateTime @default(now())
+  user      User      @relation(fields: [userId], references: [id])
+  note      Note      @relation(fields: [noteId], references: [id])
+}
